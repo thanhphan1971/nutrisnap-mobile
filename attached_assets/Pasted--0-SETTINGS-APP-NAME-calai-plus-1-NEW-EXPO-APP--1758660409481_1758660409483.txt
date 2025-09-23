@@ -1,0 +1,459 @@
+# ---------- 0) SETTINGS ----------
+APP_NAME="calai-plus"
+
+# ---------- 1) NEW EXPO APP ----------
+npx create-expo-app@latest "$APP_NAME" --template tabs --yes
+cd "$APP_NAME"
+
+# Keep Expo Router (already in tabs template), install core deps
+npm i expo-camera expo-image-picker expo-file-system expo-sharing zod axios
+npm i @supabase/supabase-js
+npm i mixpanel-react-native
+npm i revenuecat-react-native
+# Nice-to-haves
+npm i dayjs lodash
+
+# ---------- 2) PROJECT CONFIG (permissions, plugins) ----------
+# app.json
+cat > app.json << 'EOF'
+{
+  "expo": {
+    "name": "CalAI+",
+    "slug": "calai-plus",
+    "scheme": "calaiplus",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#ffffff" },
+    "updates": { "fallbackToCacheTimeout": 0 },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yourcompany.calaiplus",
+      "infoPlist": {
+        "NSCameraUsageDescription": "We use the camera to let you log meals with photos."
+      }
+    },
+    "android": {
+      "package": "com.yourcompany.calaiplus",
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
+    },
+    "plugins": [
+      [
+        "revenuecat-react-native",
+        {
+          "iOS": { "framework": "storekit2" }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": { "projectId": "REPLACE_WITH_EAS_PROJECT_ID_AFTER_eas_init" }
+    }
+  }
+}
+EOF
+
+# ---------- 3) EAS (store-ready builds) ----------
+npx expo install expo-dev-client
+npm i -D eas-cli
+cat > eas.json << 'EOF'
+{
+  "cli": { "version": ">= 10.0.0" },
+  "build": {
+    "development": { "developmentClient": true, "distribution": "internal" },
+    "preview": { "distribution": "internal" },
+    "production": { "android": { "gradleCommand": ":app:bundleRelease" } }
+  },
+  "submit": {
+    "production": {}
+  }
+}
+EOF
+
+# ---------- 4) ENV LOADER ----------
+# Expo uses process.env via babel; we’ll keep secrets in Replit Secrets GUI
+# (Tools → Secrets). Just referencing here for consistency in code.
+cat > src/env.ts << 'EOF'
+export const env = {
+  SUPABASE_URL: process.env.SUPABASE_URL || "",
+  SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || "",
+  OPENAI_API_KEY: process.env.OPENAI_API_KEY || "",
+  USDA_API_KEY: process.env.USDA_API_KEY || "",
+  MIXPANEL_TOKEN: process.env.MIXPANEL_TOKEN || "",
+  REVENUECAT_IOS_PUBLIC_SDK_KEY: process.env.REVENUECAT_IOS_PUBLIC_SDK_KEY || "",
+  REVENUECAT_ANDROID_PUBLIC_SDK_KEY: process.env.REVENUECAT_ANDROID_PUBLIC_SDK_KEY || ""
+};
+EOF
+
+# ---------- 5) SUPABASE CLIENT ----------
+mkdir -p src/lib
+cat > src/lib/supabase.ts << 'EOF'
+import { createClient } from '@supabase/supabase-js';
+import { env } from '../env';
+
+export const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
+EOF
+
+# ---------- 6) ANALYTICS (Mixpanel) ----------
+cat > src/lib/analytics.ts << 'EOF'
+import { Mixpanel } from 'mixpanel-react-native';
+import { env } from '../env';
+
+let mixpanelInstance: Mixpanel | null = null;
+
+export async function analytics() {
+  if (!mixpanelInstance) {
+    if (!env.MIXPANEL_TOKEN) return null;
+    mixpanelInstance = new Mixpanel(env.MIXPANEL_TOKEN);
+    await mixpanelInstance.init();
+  }
+  return mixpanelInstance;
+}
+EOF
+
+# ---------- 7) PAYWALL (RevenueCat) ----------
+cat > src/lib/payments.ts << 'EOF'
+import Purchases from 'react-native-purchases';
+import { Platform } from 'react-native';
+import { env } from '../env';
+
+export async function initPurchases() {
+  const key = Platform.select({
+    ios: env.REVENUECAT_IOS_PUBLIC_SDK_KEY,
+    android: env.REVENUECAT_ANDROID_PUBLIC_SDK_KEY
+  });
+  if (!key) return;
+  Purchases.setLogLevel(Purchases.LOG_LEVEL.WARN);
+  await Purchases.configure({ apiKey: key });
+}
+
+export async function getOfferings() {
+  try {
+    return await Purchases.getOfferings();
+  } catch {
+    return null;
+  }
+}
+
+export async function purchase(packageId: string) {
+  const offerings = await getOfferings();
+  const available = offerings?.current?.availablePackages || [];
+  const pack = available.find(p => p.identifier === packageId) || available[0];
+  if (!pack) throw new Error("No packages available.");
+  return Purchases.purchasePackage(pack);
+}
+EOF
+
+# ---------- 8) AI VISION (OpenAI) + NUTRITION LOOKUP STUBS ----------
+mkdir -p src/services
+cat > src/services/vision.ts << 'EOF'
+/**
+ * Uses OpenAI Vision to identify foods in a photo (URL or base64).
+ * Returns: { items: [{ name, confidence, notes }], raw }
+ * Note: You must set OPENAI_API_KEY in Replit Secrets.
+ */
+import axios from 'axios';
+import { env } from '../env';
+
+export type VisionItem = { name: string; confidence?: number; notes?: string };
+
+export async function identifyFoodsFromImage(imageBase64: string): Promise<{ items: VisionItem[]; raw: any }> {
+  if (!env.OPENAI_API_KEY) return { items: [], raw: { error: "Missing OPENAI_API_KEY" } };
+
+  const content = [
+    { type: "text", text: "Identify foods and probable portions. Return a concise list." },
+    { type: "image_url", image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+  ];
+
+  // OpenAI responses may change format; keep robust.
+  const res = await axios.post(
+    "https://api.openai.com/v1/chat/completions",
+    {
+      model: "gpt-4o-mini",
+      messages: [{ role: "user", content }],
+      temperature: 0.2
+    },
+    { headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}` } }
+  );
+
+  const text = res.data?.choices?.[0]?.message?.content || "";
+  // Simple parse: split lines → names (You can evolve to JSON schema w/ function-calling)
+  const items: VisionItem[] = text
+    .split("\n")
+    .map(s => s.replace(/^[-*•]\s*/, "").trim())
+    .filter(Boolean)
+    .slice(0, 6)
+    .map(name => ({ name }));
+
+  return { items, raw: res.data };
+}
+EOF
+
+cat > src/services/nutrition.ts << 'EOF'
+/**
+ * Nutrition lookup via USDA FoodData Central + Open Food Facts.
+ * For MVP we fuzzy-match by name → pick best match kcal/macros per 100g,
+ * then estimate from portion text (later: model-based portion sizing).
+ */
+import axios from 'axios';
+import { env } from '../env';
+
+export type Nutrition = { kcal: number; protein: number; carbs: number; fat: number; source: string };
+
+export async function lookupNutrition(foodName: string): Promise<Nutrition | null> {
+  // Try USDA first (needs key)
+  if (env.USDA_API_KEY) {
+    try {
+      const search = await axios.get("https://api.nal.usda.gov/fdc/v1/foods/search", {
+        params: { query: foodName, pageSize: 1, api_key: env.USDA_API_KEY }
+      });
+      const food = search.data?.foods?.[0];
+      if (food) {
+        const nutrients = indexByNutrient(food.foodNutrients || []);
+        return {
+          kcal: nutrients.calories ?? 0,
+          protein: nutrients.protein ?? 0,
+          carbs: nutrients.carbs ?? 0,
+          fat: nutrients.fat ?? 0,
+          source: "USDA"
+        };
+      }
+    } catch {}
+  }
+  // Fallback Open Food Facts (no key for simple search)
+  try {
+    const off = await axios.get("https://world.openfoodfacts.org/cgi/search.pl", {
+      params: { search_terms: foodName, search_simple: 1, action: "process", json: 1, page_size: 1 }
+    });
+    const p = off.data?.products?.[0];
+    if (p?.nutriments) {
+      return {
+        kcal: p.nutriments["energy-kcal_100g"] ?? 0,
+        protein: p.nutriments["proteins_100g"] ?? 0,
+        carbs: p.nutriments["carbohydrates_100g"] ?? 0,
+        fat: p.nutriments["fat_100g"] ?? 0,
+        source: "OpenFoodFacts"
+      };
+    }
+  } catch {}
+  return null;
+}
+
+function indexByNutrient(ns: any[]) {
+  const out: any = {};
+  for (const n of ns) {
+    const id = String(n.nutrientId || n.nutrientNumber || "").toLowerCase();
+    const name = String(n.nutrientName || "").toLowerCase();
+    const val = n.value ?? n.amount ?? 0;
+    if (/energy|cal/i.test(name)) out.calories = val;
+    if (/protein/i.test(name)) out.protein = val;
+    if (/carb/i.test(name)) out.carbs = val;
+    if (/fat/i.test(name)) out.fat = val;
+  }
+  return out;
+}
+EOF
+
+# ---------- 9) UI SCREENS (Camera-first, Fast logging, Personalization hooks) ----------
+# tabs template: app/(tabs)/index.tsx exists; we’ll repurpose tabs: Home=Camera, History, Profile
+mkdir -p app/(tabs)
+
+# Camera/Home tab
+cat > app/(tabs)/index.tsx << 'EOF'
+import { useEffect, useRef, useState } from 'react';
+import { View, StyleSheet, Alert, Image, ScrollView, TouchableOpacity, Text } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as ImagePicker from 'expo-image-picker';
+import * as FileSystem from 'expo-file-system';
+import { identifyFoodsFromImage } from '../../src/services/vision';
+import { lookupNutrition } from '../../src/services/nutrition';
+import { analytics } from '../../src/lib/analytics';
+import { initPurchases } from '../../src/lib/payments';
+
+export default function HomeScreen() {
+  const [permission, requestPermission] = useCameraPermissions();
+  const camRef = useRef<any>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [results, setResults] = useState<{ name: string; kcal?: number; source?: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => { (async () => {
+    const a = await analytics(); a?.track("app_open");
+    await initPurchases();
+  })(); }, []);
+
+  if (!permission) return <View style={{flex:1}} />;
+
+  if (!permission.granted) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.h1}>Camera Permission</Text>
+        <TouchableOpacity style={styles.btn} onPress={requestPermission}><Text style={styles.btnText}>Enable Camera</Text></TouchableOpacity>
+        <TouchableOpacity style={[styles.btn, styles.secondary]} onPress={pickFromLibrary}><Text style={styles.btnText}>Pick from gallery</Text></TouchableOpacity>
+      </View>
+    );
+  }
+
+  async function pickFromLibrary() {
+    const r = await ImagePicker.launchImageLibraryAsync({ allowsEditing: false, quality: 0.8, base64: true });
+    if (!r.canceled && r.assets?.[0]?.base64) {
+      setPreview(r.assets[0].uri);
+      await processBase64(r.assets[0].base64);
+    }
+  }
+
+  async function takePhoto() {
+    try {
+      if (!camRef.current) return;
+      setBusy(true);
+      const photo = await camRef.current.takePictureAsync({ quality: 0.8, base64: true, skipProcessing: true });
+      setPreview(photo.uri);
+      await processBase64(photo.base64!);
+    } catch (e: any) {
+      Alert.alert("Camera error", e?.message || String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function processBase64(b64: string) {
+    setBusy(true);
+    setResults([]);
+    try {
+      const a = await analytics(); a?.track("photo_taken");
+      const vision = await identifyFoodsFromImage(b64);
+      const list = vision.items.slice(0, 4);
+      const enriched: any[] = [];
+      for (const item of list) {
+        const nut = await lookupNutrition(item.name);
+        enriched.push({ name: item.name, kcal: nut?.kcal, source: nut?.source });
+      }
+      setResults(enriched);
+      a?.track("vision_success", { count: enriched.length });
+    } catch (e: any) {
+      const a = await analytics(); a?.track("vision_error");
+      Alert.alert("AI error", e?.message || "Could not analyze image.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16 }}>
+      {!preview ? (
+        <View style={{ height: 420, borderRadius: 16, overflow: 'hidden', marginBottom: 12 }}>
+          <CameraView ref={camRef} style={{ flex: 1 }} facing="back" />
+        </View>
+      ) : (
+        <Image source={{ uri: preview }} style={{ width: '100%', height: 300, borderRadius: 16, marginBottom: 12 }} />
+      )}
+
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <TouchableOpacity disabled={busy} style={styles.btn} onPress={takePhoto}><Text style={styles.btnText}>{busy ? "Analyzing..." : "Snap & Analyze"}</Text></TouchableOpacity>
+        <TouchableOpacity disabled={busy} style={[styles.btn, styles.secondary]} onPress={pickFromLibrary}><Text style={styles.btnText}>Pick Photo</Text></TouchableOpacity>
+      </View>
+
+      {results.length > 0 && (
+        <View style={{ marginTop: 16 }}>
+          <Text style={styles.h2}>Estimated Calories (per 100g)</Text>
+          {results.map((r, i) => (
+            <View key={i} style={styles.card}>
+              <Text style={styles.itemName}>{r.name}</Text>
+              <Text style={styles.kcal}>{r.kcal ? `${Math.round(r.kcal)} kcal` : "N/A"}</Text>
+              <Text style={styles.source}>source: {r.source || "—"}</Text>
+            </View>
+          ))}
+          <Text style={{ marginTop: 8, opacity: 0.6 }}>Tip: upgrade for portion-aware estimates & macro targets.</Text>
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex:1, alignItems:'center', justifyContent:'center', padding:24 },
+  h1: { fontSize:22, fontWeight:'700', marginBottom:12 },
+  h2: { fontSize:18, fontWeight:'700', marginBottom:8 },
+  btn: { backgroundColor:'#111827', paddingVertical:12, paddingHorizontal:16, borderRadius:12 },
+  secondary: { backgroundColor:'#4B5563' },
+  btnText: { color:'#fff', fontWeight:'700' },
+  card: { padding:12, borderWidth:1, borderColor:'#E5E7EB', borderRadius:12, marginTop:8, flexDirection:'row', alignItems:'baseline', gap:8 },
+  itemName: { flex:1, fontWeight:'700' },
+  kcal: { fontVariant:['tabular-nums'] },
+  source: { marginLeft:'auto', fontSize:12, opacity:0.6 }
+});
+EOF
+
+# History tab
+cat > app/(tabs)/two.tsx << 'EOF'
+import { View, Text, StyleSheet } from 'react-native';
+
+export default function HistoryScreen() {
+  // TODO: Render user's past logs from Supabase (meal photos + totals)
+  return (
+    <View style={styles.wrap}>
+      <Text style={styles.h1}>History</Text>
+      <Text>Coming soon: timeline of your meals, macros, and streaks.</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flex:1, padding:16 },
+  h1: { fontSize:22, fontWeight:'700', marginBottom:8 }
+});
+EOF
+
+# Profile/Coach tab
+cat > app/(tabs)/three.tsx << 'EOF'
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { getOfferings, purchase } from '../../src/lib/payments';
+
+export default function ProfileScreen() {
+  async function upgrade() {
+    const offerings = await getOfferings();
+    if (!offerings?.current) return Alert.alert("Store", "No offerings available yet.");
+    try {
+      await purchase("default"); // or choose package identifier
+      Alert.alert("Success", "You're Pro now!");
+    } catch (e: any) {
+      Alert.alert("Purchase Failed", e?.message || "Please try again.");
+    }
+  }
+
+  return (
+    <View style={styles.wrap}>
+      <Text style={styles.h1}>Profile & Coach</Text>
+      <Text style={{ marginBottom: 12 }}>Unlock portion-aware AI + weekly reports.</Text>
+      <TouchableOpacity onPress={upgrade} style={styles.btn}><Text style={styles.btnText}>Upgrade to Pro</Text></TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flex:1, padding:16 },
+  h1: { fontSize:22, fontWeight:'700', marginBottom:8 },
+  btn: { backgroundColor:'#111827', paddingVertical:12, paddingHorizontal:16, borderRadius:12, alignSelf:'flex-start' },
+  btnText: { color:'#fff', fontWeight:'700' }
+});
+EOF
+
+# ---------- 10) TypeScript config (ensure src/* builds fine) ----------
+cat > tsconfig.json << 'EOF'
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": false,
+    "baseUrl": ".",
+    "paths": { "~/*": ["./*"] }
+  }
+}
+EOF
+
+# ---------- 11) NICE DEFAULTS ----------
+# Pre-config for Android camera performance (optional later: Flash, tap-to-focus, etc.)
+
+# ---------- 12) DONE MESSAGE ----------
+echo ""
+echo "✅ Base app created."
+echo "Next: In Replit → Tools → Secrets, add the keys listed in the instructions below."
