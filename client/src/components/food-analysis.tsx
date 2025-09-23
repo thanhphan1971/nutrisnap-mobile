@@ -98,7 +98,7 @@ export function FoodAnalysis({ foods, analysisNotes, onAddToLog }: FoodAnalysisP
                       <span className="text-muted-foreground">
                         F: {food.nutrition.fat}g
                       </span>
-                      <Badge variant="outline" size="sm" data-testid={`badge-source-${index}`}>
+                      <Badge variant="outline" data-testid={`badge-source-${index}`}>
                         {food.nutrition.source}
                       </Badge>
                     </div>

@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { User, Settings, Crown, HelpCircle, LogOut, Target, Flame } from "lucide-react";
+import { User, Settings, Crown, HelpCircle, LogOut, Target, Flame, History } from "lucide-react";
 import type { FoodEntry, User as UserType } from "@shared/schema";
 
 // Mock user ID for demo - in production this would come from auth
@@ -165,7 +165,7 @@ export default function Home() {
   };
 
   const calorieGoal = 2000;
-  const dailyCalories = dailyStats?.calories || 0;
+  const dailyCalories = (dailyStats as any)?.calories || 0;
   const progressPercentage = Math.min((dailyCalories / calorieGoal) * 100, 100);
 
   return (
@@ -279,14 +279,14 @@ export default function Home() {
                   <div className="flex justify-between items-center">
                     <div>
                       <p className="text-xl font-bold" data-testid="text-weekly-average">
-                        {weeklyStats?.avgCalories || 0} kcal/day
+                        {(weeklyStats as any)?.avgCalories || 0} kcal/day
                       </p>
                       <p className="text-sm text-primary-foreground/80">On track</p>
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-primary-foreground/80">Entries</p>
                       <p className="text-xl font-bold" data-testid="text-total-entries">
-                        {weeklyStats?.totalEntries || 0}
+                        {(weeklyStats as any)?.totalEntries || 0}
                       </p>
                     </div>
                   </div>
@@ -394,7 +394,7 @@ export default function Home() {
                 <Card className="bg-primary-foreground/10 border-none">
                   <CardContent className="p-3 text-center">
                     <p className="text-2xl font-bold" data-testid="text-stat-avg">
-                      {weeklyStats?.avgCalories || 0}
+                      {(weeklyStats as any)?.avgCalories || 0}
                     </p>
                     <p className="text-xs text-primary-foreground/80">Avg Daily</p>
                   </CardContent>
