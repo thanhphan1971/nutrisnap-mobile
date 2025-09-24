@@ -172,7 +172,7 @@ export default function Home() {
     <div className="max-w-md mx-auto bg-card shadow-2xl min-h-screen relative">
       {/* Status Bar */}
       <div className="bg-primary text-primary-foreground p-2 text-center text-sm font-medium">
-        CalAI+ Smart Food Logging
+        NutriSnap Smart Food Logging
       </div>
 
       {/* Tab Content */}
@@ -461,7 +461,7 @@ export default function Home() {
                   >
                     <div className="flex items-center gap-3">
                       <Crown className="h-5 w-5 text-muted-foreground" />
-                      <span className="font-medium">CalAI+ Premium</span>
+                      <span className="font-medium">NutriSnap Premium</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge className="bg-primary text-primary-foreground">Pro</Badge>

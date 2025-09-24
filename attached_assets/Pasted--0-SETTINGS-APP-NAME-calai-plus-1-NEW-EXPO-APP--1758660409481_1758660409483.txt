@@ -1,5 +1,5 @@
 # ---------- 0) SETTINGS ----------
-APP_NAME="calai-plus"
+APP_NAME="nutrisnap"
 
 # ---------- 1) NEW EXPO APP ----------
 npx create-expo-app@latest "$APP_NAME" --template tabs --yes
@@ -18,9 +18,9 @@ npm i dayjs lodash
 cat > app.json << 'EOF'
 {
   "expo": {
-    "name": "CalAI+",
-    "slug": "calai-plus",
-    "scheme": "calaiplus",
+    "name": "NutriSnap",
+    "slug": "nutrisnap",
+    "scheme": "nutrisnap",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -29,13 +29,13 @@ cat > app.json << 'EOF'
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.yourcompany.calaiplus",
+      "bundleIdentifier": "com.yourcompany.nutrisnap",
       "infoPlist": {
         "NSCameraUsageDescription": "We use the camera to let you log meals with photos."
       }
     },
     "android": {
-      "package": "com.yourcompany.calaiplus",
+      "package": "com.yourcompany.nutrisnap",
       "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
     },
     "plugins": [
