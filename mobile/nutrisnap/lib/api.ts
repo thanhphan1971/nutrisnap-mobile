@@ -1,10 +1,30 @@
 import axios from 'axios';
 
-// In development, use your local IP address or localhost for simulator
-// In production, this should point to your deployed backend URL
-const API_BASE_URL = __DEV__ 
-  ? 'http://10.0.2.2:5000' // Android emulator, use your LAN IP for physical device
-  : 'https://nutrisnap.replit.app'; // Your published Replit app URL
+// Import expo-constants with try-catch for build-time safety
+let Constants: any = null;
+try {
+  Constants = require('expo-constants');
+} catch (error) {
+  console.warn('expo-constants not available, using fallback configuration');
+}
+
+// Get API base URL from app.config.ts extra or use fallbacks
+const getApiBaseUrl = () => {
+  // Try to get from expo config
+  const configUrl = Constants?.expoConfig?.extra?.API_BASE_URL;
+  if (configUrl) return configUrl;
+  
+  // Fallback logic for development vs production
+  const isDevelopment = !process.env.NODE_ENV || process.env.NODE_ENV === 'development';
+  
+  if (isDevelopment) {
+    return 'http://10.0.2.2:5000'; // Android emulator
+  }
+  
+  return 'https://nutrisnap.replit.app'; // Production fallback
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
