@@ -157,7 +157,12 @@ export default function Home() {
   const groupEntriesByDate = (entries: FoodEntry[]) => {
     const grouped: Record<string, FoodEntry[]> = {};
     entries.forEach(entry => {
-      const date = entry.loggedAt?.toISOString().split('T')[0] || today;
+      // Handle both string timestamps and Date objects
+      const date = entry.loggedAt 
+        ? (typeof entry.loggedAt === 'string' 
+           ? entry.loggedAt.split('T')[0] 
+           : entry.loggedAt.toISOString().split('T')[0])
+        : today;
       if (!grouped[date]) grouped[date] = [];
       grouped[date].push(entry);
     });
