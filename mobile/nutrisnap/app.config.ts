@@ -7,8 +7,8 @@ export default ({ config }: { config: any }) => ({
   slug: "nutrisnap",
   scheme: "nutrisnap",
   version: "1.0.0",
-  ios: { bundleIdentifier: "com.yourcompany.nutrisnap" },
-  android: { package: "com.yourcompany.nutrisnap" },
+  ios: { bundleIdentifier: "com.texiumlabs.nutrisnap" },
+  android: { package: "com.texiumlabs.nutrisnap" },
   extra: {
     API_BASE_URL: process.env.API_BASE_URL,                 // your web backend URL
     SUPABASE_URL: process.env.SUPABASE_URL,
