@@ -7,20 +7,20 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "node": "20.19.4"
+      "node": "22.x"
     },
     "preview": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"
       },
-      "node": "20.19.4"
+      "node": "22.x"
     },
     "production": {
       "android": {
         "buildType": "apk"
       },
-      "node": "20.19.4"
+      "node": "22.x"
     }
   },
   "submit": {
