@@ -10,6 +10,9 @@ export default ({ config }: { config: any }) => ({
   ios: { bundleIdentifier: "com.texiumlabs.nutrisnap" },
   android: { package: "com.texiumlabs.nutrisnap" },
   extra: {
+    eas: {
+      projectId: "6acb041e-4613-4965-88e4-460ebbcc1abf"
+    },
     API_BASE_URL: process.env.API_BASE_URL,                 // your web backend URL
     SUPABASE_URL: process.env.SUPABASE_URL,
     SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY,
