@@ -5,6 +5,7 @@ export default ({ config }: { config: any }) => ({
   ...config,
   name: "NutriSnap",
   slug: "nutrisnap",
+    owner: "thanhphan1971",
   scheme: "nutrisnap",
   version: "1.0.0",
   ios: { bundleIdentifier: "com.texiumlabs.nutrisnap" },
