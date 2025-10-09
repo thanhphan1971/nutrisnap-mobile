@@ -13,7 +13,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "nutrisnap",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": false,
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
