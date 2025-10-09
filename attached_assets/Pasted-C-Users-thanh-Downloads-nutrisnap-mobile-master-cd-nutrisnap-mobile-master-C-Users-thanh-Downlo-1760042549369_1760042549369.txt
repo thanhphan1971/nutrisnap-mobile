@@ -1,0 +1,49 @@
+C:\Users\thanh\Downloads\nutrisnap-mobile-master>cd nutrisnap-mobile-master
+
+C:\Users\thanh\Downloads\nutrisnap-mobile-master\nutrisnap-mobile-master>dir
+ Volume in drive C is OS
+ Volume Serial Number is 48D5-3D23
+
+ Directory of C:\Users\thanh\Downloads\nutrisnap-mobile-master\nutrisnap-mobile-master
+
+10/09/2025  04:26 PM    <DIR>          .
+10/09/2025  04:26 PM    <DIR>          ..
+10/09/2025  04:26 PM    <DIR>          nutrisnap
+               0 File(s)              0 bytes
+               3 Dir(s)  1,647,306,100,736 bytes free
+
+C:\Users\thanh\Downloads\nutrisnap-mobile-master\nutrisnap-mobile-master>cd nutrisnap
+
+C:\Users\thanh\Downloads\nutrisnap-mobile-master\nutrisnap-mobile-master\nutrisnap>npm install
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: nutrisnap@1.0.0
+npm error Found: expo-font@12.0.10
+npm error node_modules/expo-font
+npm error   expo-font@"~12.0.0" from the root project
+npm error   expo-font@"~12.0.10" from expo@51.0.39
+npm error   node_modules/expo
+npm error     expo@"~51.0.0" from the root project
+npm error     peer expo@"*" from expo-font@12.0.10
+npm error
+npm error Could not resolve dependency:
+npm error peer expo-font@">=14.0.4" from @expo/vector-icons@15.0.2
+npm error node_modules/@expo/vector-icons
+npm error   @expo/vector-icons@"^15.0.2" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry
+npm error this command with --force or --legacy-peer-deps
+npm error to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error C:\Users\thanh\AppData\Local\npm-cache\_logs\2025-10-09T20_42_03_122Z-eresolve-report.txt
+npm notice
+npm notice New major version of npm available! 10.9.3 -> 11.6.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.6.2
+npm notice To update run: npm install -g npm@11.6.2
+npm notice
+npm error A complete log of this run can be found in: C:\Users\thanh\AppData\Local\npm-cache\_logs\2025-10-09T20_42_03_122Z-debug-0.log
+
+C:\Users\thanh\Downloads\nutrisnap-mobile-master\nutrisnap-mobile-master\nutrisnap>
