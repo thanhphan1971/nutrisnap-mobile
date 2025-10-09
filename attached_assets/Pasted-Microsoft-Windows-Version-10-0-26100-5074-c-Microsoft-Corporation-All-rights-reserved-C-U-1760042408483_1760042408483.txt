@@ -1,0 +1,99 @@
+Microsoft Windows [Version 10.0.26100.5074]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\thanh>cd path\to\nutrisnap-mobile\nutrisnap
+The system cannot find the path specified.
+
+C:\Users\thanh>dir
+ Volume in drive C is OS
+ Volume Serial Number is 48D5-3D23
+
+ Directory of C:\Users\thanh
+
+10/05/2025  12:56 PM    <DIR>          .
+08/27/2025  11:17 AM    <DIR>          ..
+10/05/2025  12:56 PM                59 .gitconfig
+03/11/2025  09:30 PM    <DIR>          Contacts
+03/11/2025  09:39 PM    <DIR>          Documents
+10/09/2025  04:26 PM    <DIR>          Downloads
+03/11/2025  09:30 PM    <DIR>          Favorites
+08/28/2025  06:39 PM    <DIR>          Intel
+03/11/2025  09:30 PM    <DIR>          Links
+03/11/2025  09:30 PM    <DIR>          Music
+10/09/2025  03:27 PM    <DIR>          OneDrive
+03/11/2025  09:30 PM    <DIR>          Saved Games
+03/11/2025  09:48 PM    <DIR>          Searches
+08/30/2025  12:17 AM    <DIR>          Videos
+               1 File(s)             59 bytes
+              13 Dir(s)  1,647,310,061,568 bytes free
+
+C:\Users\thanh>cd Downloads
+
+C:\Users\thanh\Downloads>dir
+ Volume in drive C is OS
+ Volume Serial Number is 48D5-3D23
+
+ Directory of C:\Users\thanh\Downloads
+
+10/09/2025  04:26 PM    <DIR>          .
+10/05/2025  12:56 PM    <DIR>          ..
+08/31/2025  01:01 AM    <DIR>          ACLib
+08/28/2025  07:48 PM       885,776,792 Alienware-Command-Center-6-x-Full-Installer-for_PJKYD_WIN64_6.7.37.0_A00_02.EXE
+08/28/2025  08:03 PM         6,312,616 Alienware-Command-Center-Application_WXY88_WIN_5.9.2.0_A00 (1).exe
+08/28/2025  11:08 PM         6,312,616 Alienware-Command-Center-Application_WXY88_WIN_5.9.2.0_A00 (2).exe
+08/28/2025  11:14 PM         6,312,616 Alienware-Command-Center-Application_WXY88_WIN_5.9.2.0_A00 (3).exe
+08/28/2025  07:52 PM         6,312,616 Alienware-Command-Center-Application_WXY88_WIN_5.9.2.0_A00.exe
+08/28/2025  08:03 PM         8,867,472 Alienware-On-Screen-Display-Application_Y76VV_WIN_1.10.2.0_A01 (1).EXE
+08/28/2025  07:52 PM         8,867,472 Alienware-On-Screen-Display-Application_Y76VV_WIN_1.10.2.0_A01.EXE
+08/28/2025  06:39 PM         9,614,816 Alienware_x15_x17_R2_1.28.0.exe
+08/31/2025  12:57 AM           877,736 AutoClicker-3.1.1.exe
+03/11/2025  09:39 PM         8,168,841 BakkesModSetup.zip
+09/06/2025  08:03 PM         4,889,744 Battle.net-Setup.exe
+08/28/2025  07:52 PM        96,457,168 Dell-Alienware-Update-Windows-Universal-Application_D8MGW_WIN64_5.5.0_A00.EXE
+08/28/2025  07:52 PM        51,382,352 Dell-Digital-Delivery-Application_GCGG1_WIN64_5.6.2.0_A32.EXE
+08/28/2025  07:52 PM        29,930,328 Dell-SupportAssist-OS-Recovery-Plugin-for-Dell-Update_VHF3W_WIN64_5.5.14.0_A00.EXE
+08/28/2025  08:03 PM        11,841,560 Dolby-Vision-Panel-Driver_CWKG5_WIN64_1.0.0.4_A03 (1).EXE
+08/28/2025  07:52 PM        11,841,560 Dolby-Vision-Panel-Driver_CWKG5_WIN64_1.0.0.4_A03.EXE
+03/11/2025  09:33 PM       204,738,560 EpicInstaller-18.0.0-183f45e5a90a45cfa8aa8f4883eeb217.msi
+10/05/2025  12:11 PM        65,895,592 Git-2.51.0.2-64-bit.exe
+08/28/2025  10:40 PM         5,268,721 IM_Web_v6.9.15.0 (1).zip
+08/28/2025  10:45 PM         5,268,721 IM_Web_v6.9.15.0 (2).zip
+08/28/2025  07:52 PM         5,268,721 IM_Web_v6.9.15.0.zip
+08/28/2025  06:38 PM        14,348,816 Intel-Rapid-Storage-Technology-Driver_3RHH7_WIN64_20.2.4.1019_A03.EXE
+09/07/2025  05:59 PM    <DIR>          mssdk
+10/08/2025  07:02 PM        31,465,472 node-v22.20.0-x64.msi
+09/02/2025  12:26 PM         1,949,024 norton_360_online_setup.exe
+10/05/2025  12:45 PM    <DIR>          nutrisnap
+10/06/2025  04:38 PM    <DIR>          nutrisnap (1) EXTRACTED
+10/06/2025  04:38 PM           127,239 nutrisnap (1).zip
+10/09/2025  04:26 PM    <DIR>          nutrisnap-mobile-master
+10/09/2025  04:26 PM           128,213 nutrisnap-mobile-master.zip
+10/05/2025  11:43 AM           126,656 nutrisnap.zip
+08/28/2025  01:19 PM         7,497,880 OfficeSetup.exe
+09/01/2025  11:44 PM         8,227,280 RobloxPlayerInstaller-CG7Q4MDFKY.exe
+08/30/2025  02:00 AM         8,227,280 RobloxPlayerInstaller-F77GTTQYWD.exe
+09/07/2025  05:54 PM         3,985,376 tiktok_live_studio_downloader-v0.0.1-wid-8Zx0xmmpxqG.exe
+08/28/2025  06:31 PM       306,151,985 Unconfirmed 270678.crdownload
+              32 File(s)  1,822,441,841 bytes
+               7 Dir(s)  1,647,308,451,840 bytes free
+
+C:\Users\thanh\Downloads>cd nutrisnap-mobile-master
+
+C:\Users\thanh\Downloads\nutrisnap-mobile-master>cd nutrisnap
+The system cannot find the path specified.
+
+C:\Users\thanh\Downloads\nutrisnap-mobile-master>dir
+ Volume in drive C is OS
+ Volume Serial Number is 48D5-3D23
+
+ Directory of C:\Users\thanh\Downloads\nutrisnap-mobile-master
+
+10/09/2025  04:26 PM    <DIR>          .
+10/09/2025  04:26 PM    <DIR>          ..
+10/09/2025  04:26 PM    <DIR>          nutrisnap-mobile-master
+               0 File(s)              0 bytes
+               3 Dir(s)  1,647,307,509,760 bytes free
+
+C:\Users\thanh\Downloads\nutrisnap-mobile-master>cd nutrisnap-mobile-master
+
+C:\Users\thanh\Downloads\nutrisnap-mobile-master\nutrisnap-mobile-master>
