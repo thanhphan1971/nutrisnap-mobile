@@ -1,0 +1,47 @@
+    at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:10903:61)
+    at TypeScriptParserMixin.parseExprOps (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:10908:23)
+    at TypeScriptParserMixin.parseMaybeConditional (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:10885:23)
+    at TypeScriptParserMixin.parseMaybeAssign (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:10835:21)
+    at TypeScriptParserMixin.parseMaybeAssign (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:9806:20)
+    at TypeScriptParserMixin.parseExpressionBase (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:10788:23)
+    at /home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:10784:39
+    at TypeScriptParserMixin.allowInAnd (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:12431:16)
+    at TypeScriptParserMixin.parseExpression (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:10784:17)
+    at TypeScriptParserMixin.parseReturnStatement (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:13151:28)
+    at TypeScriptParserMixin.parseStatementContent (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:12807:21)
+    at TypeScriptParserMixin.parseStatementContent (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:9532:18)
+    at TypeScriptParserMixin.parseStatementLike (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:12776:17)
+    at TypeScriptParserMixin.parseStatementListItem (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:12756:17)
+    at TypeScriptParserMixin.parseBlockOrModuleBlockBody (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:13325:61)
+    at TypeScriptParserMixin.parseBlockBody (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:13318:10)
+    at TypeScriptParserMixin.parseBlock (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:13306:10)
+    at TypeScriptParserMixin.parseFunctionBody (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:12110:24)
+    at TypeScriptParserMixin.parseFunctionBodyAndFinish (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:12096:10)
+    at TypeScriptParserMixin.parseFunctionBodyAndFinish (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:9252:18)
+    at /home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:13454:12
+    at TypeScriptParserMixin.withSmartMixTopicForbiddingContext (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:12413:14)
+    at TypeScriptParserMixin.parseFunction (/home/expo/workingdir/build/nutrisnap/node_modules/@babel/parser/lib/index.js:13453:10)
+> Task :app:createBundleReleaseJsAndAssets FAILED
+> Task :react-native-screens:generateReleaseLintModel
+> Task :expo-modules-core:configureCMakeRelWithDebInfo[armeabi-v7a]
+> Task :react-native-safe-area-context:lintVitalAnalyzeRelease
+> Task :expo-modules-core:compileReleaseKotlin
+w: file:///home/expo/workingdir/build/nutrisnap/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/permissions/PermissionsService.kt:20:26 'Promise' is deprecated. AsyncFunction will crash when called. Use expo.modules.kotlin.Promise instead
+w: file:///home/expo/workingdir/build/nutrisnap/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/permissions/PermissionsService.kt:63:51 'Promise' is deprecated. AsyncFunction will crash when called. Use expo.modules.kotlin.Promise instead
+w: file:///home/expo/workingdir/build/nutrisnap/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/permissions/PermissionsService.kt:90:54 'Promise' is deprecated. AsyncFunction will crash when called. Use expo.modules.kotlin.Promise instead
+w: file:///home/expo/workingdir/build/nutrisnap/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/CoreModule.kt:6:34 'ReactFeatureFlags' is deprecated. Deprecated in Java
+w: file:///home/expo/workingdir/build/nutrisnap/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/CoreModule.kt:70:12 'ReactFeatureFlags' is deprecated. Deprecated in Java
+w: file:///home/expo/workingdir/build/nutrisnap/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/KModuleEventEmitterWrapper.kt:97:7 'constructor Event<T : Event<(raw) Event<*>>!>(Int)' is deprecated. Deprecated in Java
+w: file:///home/expo/workingdir/build/nutrisnap/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverterHelper.kt:44:17 'get(String!): Any?' is deprecated. Deprecated in Java
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':app:createBundleReleaseJsAndAssets'.
+> Process 'command 'node'' finished with non-zero exit value 1
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+BUILD FAILED in 2m 33s
+392 actionable tasks: 392 executed
+Error: Gradle build failed with unknown error. See logs for the "Run gradlew" phase for more information.
