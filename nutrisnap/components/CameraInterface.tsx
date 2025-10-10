@@ -27,9 +27,10 @@ export function CameraInterface({ onPhotoCapture, isAnalyzing }: CameraInterface
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: false,
-        quality: 0.3,
-        base64: true,
+        allowsEditing: true,
+quality: 0.3,
+base64: true,
+aspect: [4, 3],
       });
 
       if (!result.canceled && result.assets[0]?.base64) {
