@@ -28,7 +28,7 @@ export function CameraInterface({ onPhotoCapture, isAnalyzing }: CameraInterface
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: false,
-        quality: 0.8,
+        quality: 0.3,
         base64: true,
       });
 
@@ -71,7 +71,7 @@ export function CameraInterface({ onPhotoCapture, isAnalyzing }: CameraInterface
       if (!cameraRef.current) return;
       
       const photo = await cameraRef.current.takePictureAsync({
-        quality: 0.8,
+        quality: 0.3,
         base64: true,
         skipProcessing: false,
       });
