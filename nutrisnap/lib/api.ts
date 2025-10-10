@@ -21,7 +21,7 @@ const getApiBaseUrl = () => {
     return 'http://10.0.2.2:5000'; // Android emulator
   }
   
-  return 'https://nutrisnap.replit.app'; // Production fallback
+  return 'https://nutri-plus-myairobot1966.replit.app'; // Production fallback
 };
 
 const API_BASE_URL = getApiBaseUrl();
