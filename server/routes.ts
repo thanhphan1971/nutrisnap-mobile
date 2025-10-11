@@ -62,6 +62,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // Ensure user exists (create if not)
+      let user = await storage.getUser(userId);
+      if (!user) {
+        user = await storage.createUser({
+          id: userId,
+          email: `${userId}@nutrisnap.app`,
+          name: "NutriSnap User",
+          calorieGoal: 2000,
+          proteinGoal: 100
+        });
+      }
+
       // Analyze image with OpenAI
       const analysis = await analyzeFoodImage(imageBase64);
       
