@@ -118,19 +118,19 @@ export function FoodAnalysis({ foods, analysisNotes, onAddToLog }: FoodAnalysisP
                   <View style={styles.nutritionItem}>
                     <Text style={styles.nutritionLabel}>Protein</Text>
                     <Text style={styles.nutritionValue}>
-                      {Math.round(food.nutrition.protein)}g
+                      {Number(food.nutrition.protein).toFixed(1)}g
                     </Text>
                   </View>
                   <View style={styles.nutritionItem}>
                     <Text style={styles.nutritionLabel}>Carbs</Text>
                     <Text style={styles.nutritionValue}>
-                      {Math.round(food.nutrition.carbs)}g
+                      {Number(food.nutrition.carbs).toFixed(1)}g
                     </Text>
                   </View>
                   <View style={styles.nutritionItem}>
                     <Text style={styles.nutritionLabel}>Fat</Text>
                     <Text style={styles.nutritionValue}>
-                      {Math.round(food.nutrition.fat)}g
+                      {Number(food.nutrition.fat).toFixed(1)}g
                     </Text>
                   </View>
                 </View>

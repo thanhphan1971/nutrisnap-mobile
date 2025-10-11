@@ -173,19 +173,19 @@ export default function HistoryScreen() {
                         </View>
                         <View style={styles.nutritionItem}>
                           <Text style={styles.nutritionValue}>
-                            {parseFloat(entry.protein || "0").toFixed(0)}g
+                            {parseFloat(entry.protein || "0").toFixed(1)}g
                           </Text>
                           <Text style={styles.nutritionLabel}>protein</Text>
                         </View>
                         <View style={styles.nutritionItem}>
                           <Text style={styles.nutritionValue}>
-                            {parseFloat(entry.carbs || "0").toFixed(0)}g
+                            {parseFloat(entry.carbs || "0").toFixed(1)}g
                           </Text>
                           <Text style={styles.nutritionLabel}>carbs</Text>
                         </View>
                         <View style={styles.nutritionItem}>
                           <Text style={styles.nutritionValue}>
-                            {parseFloat(entry.fat || "0").toFixed(0)}g
+                            {parseFloat(entry.fat || "0").toFixed(1)}g
                           </Text>
                           <Text style={styles.nutritionLabel}>fat</Text>
                         </View>
