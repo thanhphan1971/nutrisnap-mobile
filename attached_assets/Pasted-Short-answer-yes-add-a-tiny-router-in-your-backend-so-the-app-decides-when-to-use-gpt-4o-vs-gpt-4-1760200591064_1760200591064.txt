@@ -1,0 +1,230 @@
+Short answer: yes—add a tiny “router” in your backend so the app decides when to use gpt-4o vs gpt-4o-mini. Default to mini (cheap), and escalate to 4o only when a request looks complex or low-confidence.
+
+Here’s a drop-in pattern for a Replit/Node backend.
+
+1) Routing policy (simple & effective)
+
+Default: gpt-4o-mini for everything.
+
+Escalate to gpt-4o when ANY of these are true:
+
+The mini model self-reports low confidence (e.g., < 0.75).
+
+The scene likely has many items / occlusions / unusual foods.
+
+The user explicitly asks for high accuracy or nutrition breakdown by ingredients.
+
+The first pass fails (timeout/500) or returns ambiguous result.
+
+Budget guardrails:
+
+Per-user daily cap (e.g., 50 mini calls, 5 4o calls).
+
+Global daily cap (e.g., stop escalation when you hit $X).
+
+2) One-pass then (optional) escalate
+
+Step A — Cheap “triage” pass (mini):
+Ask the model to (1) give a quick nutrition estimate and (2) return a confidence score + whether escalation is needed. You’ll parse structured JSON.
+
+Step B — If needed, escalate:
+Call gpt-4o with a richer prompt (higher accuracy) and return that to the user.
+
+3) Example TypeScript (Express) router
+// npm i openai express zod
+import express from "express";
+import OpenAI from "openai";
+import { z } from "zod";
+
+const app = express();
+app.use(express.json({ limit: "10mb" }));
+
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+/** ====== Config ====== */
+const CONFIDENCE_THRESHOLD = 0.75;
+const DAILY_4O_UPGRADE_LIMIT_PER_USER = 5;
+
+/** Store somewhere persistent; replace with Supabase reads/writes */
+const userCounters = new Map<string, { mini: number; fourO: number; date: string }>();
+
+function getUserCounters(userId: string) {
+  const today = new Date().toISOString().slice(0, 10);
+  const rec = userCounters.get(userId);
+  if (!rec || rec.date !== today) {
+    userCounters.set(userId, { mini: 0, fourO: 0, date: today });
+  }
+  return userCounters.get(userId)!;
+}
+
+/** Schema the model must return in the triage pass */
+const TriageSchema = z.object({
+  summary: z.string(),
+  calories_estimate_kcal: z.number().nullable(),
+  confidence: z.number().min(0).max(1),
+  escalate: z.boolean(), // model's own suggestion
+  reasons: z.array(z.string()).optional(),
+});
+
+app.post("/analyze-meal", async (req, res) => {
+  try {
+    const { userId, base64Image, notes } = req.body as {
+      userId: string;
+      base64Image: string; // data:image/jpeg;base64,...
+      notes?: string;
+    };
+
+    // 1) Triage with gpt-4o-mini (cheap)
+    const counters = getUserCounters(userId);
+    counters.mini++;
+
+    const triage = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      temperature: 0.2,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are a nutrition triage assistant. Return STRICT JSON only. " +
+            "Estimate quickly; include a confidence score 0..1. Suggest escalate=true if meal is complex/ambiguous or confidence<0.75.",
+        },
+        {
+          role: "user",
+          content: [
+            { type: "input_text", text: `User notes: ${notes ?? "N/A"}` },
+            {
+              type: "input_image",
+              image_url: base64Image, // Replit: pass data URL or upload URL
+            },
+            {
+              type: "input_text",
+              text:
+                "Return JSON with keys: summary, calories_estimate_kcal, confidence, escalate, reasons.",
+            },
+          ] as any,
+        },
+      ],
+      response_format: { type: "json_object" },
+    });
+
+    const triageJSON = JSON.parse(triage.choices[0].message.content ?? "{}");
+    const parsed = TriageSchema.safeParse(triageJSON);
+    if (!parsed.success) {
+      // If mini returned bad JSON, escalate once as a safety net if budget allows
+      const canUpgrade = getUserCounters(userId).fourO < DAILY_4O_UPGRADE_LIMIT_PER_USER;
+      if (!canUpgrade) return res.status(200).json({ ...triageJSON, note: "Budget cap reached" });
+      const upgraded = await fullAnalysisWith4o(openai, base64Image, notes);
+      getUserCounters(userId).fourO++;
+      return res.status(200).json({ ...upgraded, routed: "gpt-4o (fallback-bad-json)" });
+    }
+
+    const triageData = parsed.data;
+
+    const shouldUpgrade =
+      triageData.escalate ||
+      triageData.confidence < CONFIDENCE_THRESHOLD ||
+      (triageData.calories_estimate_kcal ?? 0) <= 0;
+
+    const canUpgrade = counters.fourO < DAILY_4O_UPGRADE_LIMIT_PER_USER;
+
+    if (shouldUpgrade && canUpgrade) {
+      const upgraded = await fullAnalysisWith4o(openai, base64Image, notes);
+      counters.fourO++;
+      return res.status(200).json({
+        ...upgraded,
+        routed: "gpt-4o",
+        triage: triageData,
+      });
+    }
+
+    // Return triage result (fast & cheap)
+    return res.status(200).json({
+      ...triageData,
+      routed: "gpt-4o-mini",
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message ?? "server_error" });
+  }
+});
+
+async function fullAnalysisWith4o(openai: OpenAI, base64Image: string, notes?: string) {
+  const completion = await openai.chat.completions.create({
+    model: "gpt-4o",
+    temperature: 0.2,
+    messages: [
+      {
+        role: "system",
+        content:
+          "You are a nutrition expert. Return STRICT JSON only. Do careful reasoning but do not include the chain of thought. Give best estimate.",
+      },
+      {
+        role: "user",
+        content: [
+          { type: "input_text", text: `User notes: ${notes ?? "N/A"}` },
+          { type: "input_image", image_url: base64Image },
+          {
+            type: "input_text",
+            text:
+              "Return JSON with keys: items (array of {name, qty_approx, kcal_approx}), total_kcal, macros (protein_g, carbs_g, fat_g), confidence (0..1), tips (array of strings).",
+          },
+        ] as any,
+      },
+    ],
+    response_format: { type: "json_object" },
+  });
+
+  const json = JSON.parse(completion.choices[0].message.content ?? "{}");
+  return json;
+}
+
+app.listen(3000, () => console.log("API listening on :3000"));
+
+
+What this gives you
+
+Cheap first pass (gpt-4o-mini) with confidence + escalate flag.
+
+Automatic upgrade to gpt-4o only when needed and within daily caps.
+
+Clean JSON outputs for your UI.
+
+Placeholders for per-user counters you’ll persist in Supabase.
+
+4) Add budget caps in Supabase (recommended)
+
+Table: usage_counters
+
+user_id (uuid, PK/FK)
+
+date (date)
+
+mini_calls (int)
+
+four_o_calls (int)
+
+RLS: users can only read their own counts; only your service role can update.
+
+Guardrail check (pseudocode):
+
+-- On every call:
+SELECT mini_calls, four_o_calls
+FROM usage_counters
+WHERE user_id = $1 AND date = CURRENT_DATE;
+
+-- Block if four_o_calls >= DAILY_4O_UPGRADE_LIMIT_PER_USER
+
+5) UX copy (so users understand upgrades)
+
+Free tier copy:
+“Fast estimates powered by AI. Complex meals get an automatic Pro analysis (limited per day).”
+
+Pro paywall copy:
+“Unlimited Pro analyses (gpt-4o) + Priority speed.”
+
+6) Optional extras
+
+A/B switch (feature flag) to test thresholds per cohort.
+
+Retry logic: if mini times out or returns empty, retry once; then escalate if budget allows.
+
+Token logging: record usage.total_tokens from OpenAI responses to watch costs over time.
