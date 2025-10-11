@@ -35,8 +35,8 @@ async function searchUSDA(foodName: string): Promise<NutritionData | null> {
   try {
     const searchResponse = await axios.get("https://api.nal.usda.gov/fdc/v1/foods/search", {
       params: {
-        query: foodName,
-        pageSize: 1,
+        query: `${foodName} raw`,
+        pageSize: 5,
         api_key: process.env.USDA_API_KEY,
         dataType: ["Foundation", "SR Legacy"]
       },
@@ -48,16 +48,32 @@ async function searchUSDA(foodName: string): Promise<NutritionData | null> {
       return null;
     }
 
-    const food = foods[0];
+    // Find best match (prefer raw, whole foods, avoid processed)
+    const food = foods.find((f: any) => {
+      const desc = (f.description || '').toLowerCase();
+      const foodLower = foodName.toLowerCase();
+      return desc.includes(foodLower) && 
+             (desc.includes('raw') || !desc.includes('cooked')) &&
+             !desc.includes('dried') &&
+             !desc.includes('canned') &&
+             !desc.includes('juice');
+    }) || foods[0];
+
     const nutrients = indexNutrientsByName(food.foodNutrients || []);
+    
+    // USDA data is per 100g, convert to standard serving
+    const servingSize = getStandardServingSize(foodName);
+    const multiplier = servingSize / 100;
+
+    console.log(`USDA: ${food.description}, serving: ${servingSize}g, multiplier: ${multiplier}`);
 
     return {
-      calories: nutrients.energy || 0,
-      protein: nutrients.protein || 0,
-      carbs: nutrients.carbs || 0,
-      fat: nutrients.fat || 0,
+      calories: Math.round((nutrients.energy || 0) * multiplier),
+      protein: Math.round((nutrients.protein || 0) * multiplier * 10) / 10,
+      carbs: Math.round((nutrients.carbs || 0) * multiplier * 10) / 10,
+      fat: Math.round((nutrients.fat || 0) * multiplier * 10) / 10,
       source: 'USDA',
-      confidence: 95
+      confidence: 90
     };
 
   } catch (error) {
@@ -162,6 +178,36 @@ function adjustForPortion(nutrition: NutritionData, portion?: string): Nutrition
     fat: Math.round(nutrition.fat * multiplier * 10) / 10,
     confidence: Math.max(20, nutrition.confidence - 10) // Reduce confidence slightly for estimates
   };
+}
+
+function getStandardServingSize(foodName: string): number {
+  // Return standard serving sizes in grams
+  const servingSizes: Record<string, number> = {
+    'apple': 182,
+    'banana': 118,
+    'orange': 140,
+    'chicken breast': 100,
+    'chicken': 100,
+    'rice': 158,
+    'bread': 28,
+    'egg': 50,
+    'milk': 244,
+    'cheese': 28,
+    'potato': 173,
+    'tomato': 123,
+    'carrot': 61,
+    'broccoli': 91,
+  };
+
+  const lowerFoodName = foodName.toLowerCase();
+  for (const [key, size] of Object.entries(servingSizes)) {
+    if (lowerFoodName.includes(key)) {
+      return size;
+    }
+  }
+
+  // Default to 100g if unknown
+  return 100;
 }
 
 function indexNutrientsByName(nutrients: any[]): Record<string, number> {
