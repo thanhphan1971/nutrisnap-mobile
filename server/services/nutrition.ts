@@ -37,8 +37,7 @@ async function searchUSDA(foodName: string): Promise<NutritionData | null> {
       params: {
         query: `${foodName} raw`,
         pageSize: 5,
-        api_key: process.env.USDA_API_KEY,
-        dataType: ["Foundation", "SR Legacy"]
+        api_key: process.env.USDA_API_KEY
       },
       timeout: 5000
     });
