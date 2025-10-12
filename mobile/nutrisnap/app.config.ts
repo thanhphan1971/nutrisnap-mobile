@@ -7,7 +7,7 @@ export default ({ config }: { config: any }) => ({
   slug: "nutrisnap",
   owner: "thanhphan1971",
   scheme: "nutrisnap",
-  version: "1.0.0",
+  version: "1.0.1",
   ios: { bundleIdentifier: "com.texiumlabs.nutrisnap" },
   android: { package: "com.texiumlabs.nutrisnap" },
   extra: {
