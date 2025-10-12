@@ -2,7 +2,7 @@
   "expo": {
     "name": "NutriSnap",
     "slug": "nutrisnap",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "owner": "thanhphan1971",
     "extra": {
       "eas": {
@@ -32,7 +32,11 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.texiumlabs.nutrisnap",
-      "permissions": ["CAMERA"],
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "READ_MEDIA_IMAGES"
+      ],
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
@@ -47,6 +51,12 @@
         "expo-camera",
         {
           "cameraPermission": "Allow NutriSnap to access your camera to take food photos."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow NutriSnap to access your photos to select food images for analysis."
         }
       ]
     ],
