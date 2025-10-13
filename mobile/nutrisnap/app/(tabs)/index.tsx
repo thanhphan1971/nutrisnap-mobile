@@ -5,6 +5,7 @@ import {
   RefreshControl,
   Alert,
   SafeAreaView,
+  Platform,
 } from 'react-native';
 import { Text, View } from '@/components/Themed';
 import { CameraInterface } from '@/components/CameraInterface';
@@ -123,8 +124,8 @@ export default function CameraScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.greeting}>Good morning!</Text>
-          <Text style={styles.subtitle}>Ready to log your meal?</Text>
+          <Text style={styles.greeting}>Good morning! ☀️</Text>
+          <Text style={styles.subtitle}>Ready to track your nutrition?</Text>
           
           {/* Daily Progress */}
           <View style={styles.progressCard}>
@@ -182,79 +183,85 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#6366f1',
     paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    paddingTop: Platform.OS === 'ios' ? 60 : 20,
+    paddingBottom: 32,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
   },
   greeting: {
-    fontSize: 28,
-    fontWeight: 'bold',
+    fontSize: 32,
+    fontWeight: '800',
     color: 'white',
-    marginBottom: 4,
+    marginBottom: 6,
+    letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 16,
-    color: 'rgba(255, 255, 255, 0.8)',
-    marginBottom: 20,
+    fontSize: 17,
+    color: 'rgba(255, 255, 255, 0.9)',
+    marginBottom: 24,
+    fontWeight: '500',
   },
   progressCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 16,
-    padding: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
   progressInfo: {
-    marginBottom: 16,
+    marginBottom: 18,
   },
   progressLabel: {
-    fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.8)',
-    marginBottom: 8,
+    fontSize: 15,
+    color: 'rgba(255, 255, 255, 0.85)',
+    marginBottom: 10,
+    fontWeight: '500',
   },
   calorieCount: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 28,
+    fontWeight: '800',
     color: 'white',
+    letterSpacing: -0.5,
   },
   progressBarContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
   },
   progressBar: {
     flex: 1,
-    height: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 4,
+    height: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    borderRadius: 6,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: 'white',
-    borderRadius: 4,
+    backgroundColor: '#10b981',
+    borderRadius: 6,
   },
   progressPercentage: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
     color: 'white',
-    minWidth: 40,
+    minWidth: 45,
     textAlign: 'right',
   },
   cameraSection: {
     margin: 20,
     backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: '#000',
+    borderRadius: 20,
+    padding: 20,
+    shadowColor: '#6366f1',
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 4,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
   },
   analysisSection: {
     margin: 20,
