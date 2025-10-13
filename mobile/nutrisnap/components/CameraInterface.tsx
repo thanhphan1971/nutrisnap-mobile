@@ -198,22 +198,24 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   permissionButton: {
-    backgroundColor: '#007AFF',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 8,
-    marginBottom: 10,
+    backgroundColor: '#6366f1',
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    borderRadius: 12,
+    marginBottom: 12,
+    shadowColor: '#6366f1',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
   },
   permissionButtonText: {
     color: 'white',
     fontSize: 16,
     fontWeight: '600',
-  },
-  galleryButton: {
-    backgroundColor: '#6B7280',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 8,
   },
   galleryButtonText: {
     color: 'white',
@@ -256,7 +258,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#007AFF',
+    backgroundColor: '#6366f1',
   },
   placeholder: {
     width: 50,
@@ -307,7 +309,26 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cameraButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: '#6366f1',
+    shadowColor: '#6366f1',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  galleryButton: {
+    backgroundColor: '#8b5cf6',
+    shadowColor: '#8b5cf6',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 4,
   },
   buttonText: {
     color: 'white',
@@ -320,7 +341,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   retakeButtonText: {
-    color: '#007AFF',
+    color: '#6366f1',
     fontSize: 16,
     fontWeight: '600',
   },
